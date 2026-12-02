@@ -18,4 +18,9 @@
 - JavaScript와 스타일 이외 HTML 동일성 및 구문 검사를 통과했습니다. Vercel 설정은 변경하지 않았습니다.
 - 실제 iPhone, Safari/Firefox, 운영 관리자 로그인·쓰기 왕복은 미검증입니다.
 
-배포 결과는 운영 확인 후 아래에 기록합니다.
+## 운영 배포
+
+- [PR #25](https://github.com/keruk01-cmd/byx_website/pull/25) 병합 완료. 검증 소스 `3ed76c9`, 운영 main `2c90d75`.
+- [운영 사이트](https://byx-website.vercel.app/#/)에 기존 Vercel 흐름으로 배포했습니다. 병합 HTML blob과 로컬 검증 HTML blob이 동일합니다.
+- 2026-12-02 14:36 KST `check-deployment.cjs --check-only`: `/`, `/index.html`, `/admin`, `/admin/`, `/guidelines`, `/guidelines/buttons` 모두 HTTP 200 및 HTML 해시 일치. 가이드 API의 26개 문서와 URL 접근 모드 보존 확인.
+- 운영 CMS 쓰기·DB·Storage 정책 변경은 수행하지 않았습니다.
