@@ -1455,6 +1455,19 @@ table.idx .c-name a{display:block;min-width:0}
   .project-title.is-overflowing .project-title-copy{padding-right:0}
   .project-title-copy[aria-hidden]{display:none}
 }
+/* Extend the selected display face to ABOUT, contact invitations and FEED. */
+.story-title,.story-hero-copy h2,.story-chapter-head h2,.reading-step h3,
+.people-intro h2,.person .n,.people-dialog .profile-copy h2,.x-label,
+.contact-invitation h2,.contact-launch,.feed-title,.post-cover h1,.feature .ttl,.row-i .t{
+  font-family:'BYX GRID Round',var(--font-display);
+  font-weight:700;font-variation-settings:normal;font-synthesis:none;
+}
+.contact-launch,.feed-title{text-transform:uppercase}
+.contact-launch{line-height:1}
+.story-hero-copy h2,.story-chapter-head h2,.reading-step h3,.people-intro h2,
+.contact-invitation h2,.feed-title,.post-cover h1,.feature .ttl,.row-i .t{overflow-wrap:anywhere}
+/* Keep both wide grid-font labels clear of one another on narrow screens. */
+.x-label{font-size:clamp(16px,1.8vw,40px)}
 </style>
 </head>
 <body>
