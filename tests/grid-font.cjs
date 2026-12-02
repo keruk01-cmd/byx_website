@@ -10,9 +10,9 @@ const server=http.createServer((q,r)=>{r.setHeader('Content-Type','text/html;cha
  try{for(const width of [1440,1024,881,390,320]){
   const p=await browser.newPage({viewport:{width,height:900}});p.on('pageerror',e=>errors.push(e.message));
   await p.goto('http://127.0.0.1:'+server.address().port);await p.waitForFunction(()=>DB.ready);await p.evaluate(()=>document.fonts.ready);
-  assert(await p.evaluate(()=>document.fonts.check('700 24px "BYX GRID Round"','ARCHITECTS 성수동')));
+  assert(await p.evaluate(()=>document.fonts.check('700 24px "BYX GRID"','ARCHITECTS 성수동')));
   await p.waitForFunction(()=>!spinning);
-  const checkFont=async sel=>assert(await p.locator(sel).first().evaluate(el=>{const s=getComputedStyle(el);return s.fontFamily.startsWith('"BYX GRID Round"')&&s.fontWeight==='700';}),sel);
+  const checkFont=async sel=>assert(await p.locator(sel).first().evaluate(el=>{const s=getComputedStyle(el);return s.fontFamily.startsWith('"BYX GRID"')&&s.fontWeight==='700';}),sel);
   await checkFont('#brand');await checkFont('.card .nm');
   const checkOverflow=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page overflow '+width);
   await checkOverflow();
