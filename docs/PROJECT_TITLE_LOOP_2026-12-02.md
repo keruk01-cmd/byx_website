@@ -21,4 +21,7 @@
 
 ## 배포
 
-검증한 변경을 기존 GitHub → Vercel 운영 흐름으로 반영합니다. 배포 확인 결과는 후속 기록으로 추가합니다.
+- [PR #26](https://github.com/keruk01-cmd/byx_website/pull/26) 병합 완료. 검증 소스 `7edcae8`, 운영 main `b063071`.
+- [Vercel 운영 배포](https://vercel.com/keruk01-cmds-projects/byx-website/f59juQ3wAQL9AUNYnYV6819BtUe3) 성공 확인. 병합 HTML blob과 로컬 검증 HTML이 동일합니다.
+- 2026-12-02 15:05 KST 운영 6개 경로 HTTP 200·최신 HTML 해시 일치와 가이드 API 26개 문서/URL 접근 모드 보존을 확인했습니다. [운영 사이트](https://byx-website.vercel.app/#/).
+- 운영 콘텐츠·DB·Storage 쓰기는 수행하지 않았습니다. 배포 확인 기록은 기존 작업 브랜치에 별도 보관합니다.
