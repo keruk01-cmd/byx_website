@@ -19,4 +19,8 @@
 - 최종 `boxed-slot-title.cjs`: 1440/390/320/2560/844px(가로)에서 재배열 중/완료 후 상자 맞춤·중앙 정렬·비례·슬롯 회전/착지·모션 감소·리사이즈 통과, 오류 0건. 최종 ABOUT/FEED 검사도 재실행했습니다.
 - 폰트 교체 단계의 `grid-font.cjs` 5개 폭, `site-regression.cjs` 5개 폭 × 10개 라우트/데모 CMS 검사도 통과했습니다. 전체 회귀 검사는 상자 비례 수정 전이며 해당 후속 변경은 위 제목 전용 검사로 검증했습니다.
 
-운영 배포 결과는 완료 후 추가합니다.
+## 운영 배포
+
+- [PR #28](https://github.com/keruk01-cmd/byx_website/pull/28) 병합 완료. 검증 소스 `8ef7fe0`, 운영 main `b6ab9af`.
+- [Vercel 배포](https://vercel.com/keruk01-cmds-projects/byx-website/9oaR4GoH3A5hdw4cuwgQA5gaUfen) 성공. 병합 HTML과 검증 HTML의 Git blob 일치.
+- 2026-12-02 15:44 KST 운영 6개 경로 HTTP 200 및 최신 HTML 해시 일치, 가이드 API 26개 문서/URL 접근 모드 보존 확인. 운영 CMS 쓰기는 하지 않았습니다.
