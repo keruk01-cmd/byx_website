@@ -1,0 +1,26 @@
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
+const {chromium}=require(process.env.BYX_PLAYWRIGHT_MODULE||'playwright');
+const out=path.resolve(__dirname,'../test-results/about-font');fs.mkdirSync(out,{recursive:true});
+const source=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8').replace(/window\.BYX_CONFIG\s*=\s*\{[\s\S]*?\};/,"window.BYX_CONFIG={url:'',key:'',bucket:'media'};").replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase[^>]+><\/script>/,'');
+const server=http.createServer((q,r)=>{r.setHeader('Content-Type','text/html;charset=utf-8');r.end(source);});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'}),errors=[],results=[];
+try{for(const width of [1440,390,320]){
+ const p=await browser.newPage({viewport:{width,height:900}});p.on('pageerror',e=>errors.push(e.message));
+ await p.route('https://www.google.com/maps**',r=>r.fulfill({contentType:'text/html',body:'Map fixture'}));
+ await p.goto('http://127.0.0.1:'+server.address().port+'/#/about');await p.waitForFunction(()=>DB.ready);await p.evaluate(()=>document.fonts.ready);await p.waitForFunction(()=>document.querySelector('#about-title')?.dataset.motion==='settled');
+ const family=async sel=>{for(const e of await p.locator(sel).all())assert(await e.evaluate(el=>{const s=getComputedStyle(el);return s.fontFamily.startsWith('"BYX GRID Round"')&&s.fontWeight==='700';}),sel);};
+ await family('.story-title,.story-hero-copy h2,.story-chapter-head h2,.reading-step h3,.people-intro h2,.person .n,.x-label,.contact-invitation h2,.contact-launch');
+ assert(await p.evaluate(()=>{const b=document.querySelector('.story-title-box').getBoundingClientRect(),w=document.querySelector('.story-title-word').getBoundingClientRect();return w.left>=b.left-1&&w.right<=b.right+1&&w.top>=b.top-1&&w.bottom<=b.bottom+1;}),'hero fit');
+ assert(await p.locator('.story-hero-copy p').evaluate(el=>getComputedStyle(el).fontFamily.startsWith('"SUIT Variable"')),'body font preserved');
+ await p.screenshot({path:path.join(out,'hero-'+width+'.png')});
+ assert(await p.evaluate(()=>{const l=document.querySelector('.x-label-left').getBoundingClientRect(),r=document.querySelector('.x-label-right').getBoundingClientRect();return l.right+8<r.left;}),'X labels overlap');
+ await p.locator('.contact-invitation').scrollIntoViewIfNeeded();await p.waitForTimeout(600);await p.screenshot({path:path.join(out,'cta-'+width+'.png')});
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'ABOUT overflow');
+ await p.locator('.contact-invitation .contact-launch').click();assert(await p.locator('.contact-dialog').isVisible());await p.keyboard.press('Escape');
+ await p.evaluate(()=>location.hash='#/feed');await p.waitForSelector('.feed-title');await family('.feed-title');await p.waitForTimeout(500);await p.screenshot({path:path.join(out,'feed-'+width+'.png')});
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'FEED overflow');
+ await p.evaluate(()=>location.hash='#/contact');await p.waitForSelector('.contact-cta');await family('.contact-cta');assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'CONTACT overflow');
+ await p.emulateMedia({reducedMotion:'reduce'});await p.evaluate(()=>location.hash='#/about');await p.waitForFunction(()=>document.querySelector('#about-title')?.dataset.motion==='settled');
+ results.push({width,aboutFont:true,heroFit:true,xLabels:true,ctaDialog:true,feedFont:true,contactFont:true,bodyPreserved:true,reducedMotion:true});await p.close();
+}assert.deepEqual(errors,[]);fs.writeFileSync(path.join(out,'results.json'),JSON.stringify({results,errors},null,2));console.log(JSON.stringify({results,errors}));
+}finally{await browser.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});
