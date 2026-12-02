@@ -17,4 +17,8 @@
 
 - `site-regression.cjs`: 2560/1920/1440/390/320px × 10개 라우트와 데모 CMS·이미지·날짜·정렬·추가 로딩 검사 통과, 실행 오류 0건. 산출물은 `test-results/about-font/regression/`에 보관합니다.
 
-배포 결과는 운영 확인 후 추가합니다.
+## 운영 배포
+
+- [PR #27](https://github.com/keruk01-cmd/byx_website/pull/27) 병합 완료. 검증 소스 `986a017`, 운영 main `22fc721`.
+- [Vercel 배포](https://vercel.com/keruk01-cmds-projects/byx-website/2QYFt4W7UWmRjRMvJTBQhthHTcVU) 성공. 병합 HTML과 검증 HTML의 Git blob 일치.
+- 2026-12-02 15:30 KST 운영 6개 경로 HTTP 200/최신 HTML 해시 일치, 가이드 API 26개 문서와 URL 접근 모드 보존 확인. 운영 CMS 쓰기는 수행하지 않았습니다.

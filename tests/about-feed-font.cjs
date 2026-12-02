@@ -8,9 +8,9 @@ try{for(const width of [1440,390,320]){
  const p=await browser.newPage({viewport:{width,height:900}});p.on('pageerror',e=>errors.push(e.message));
  await p.route('https://www.google.com/maps**',r=>r.fulfill({contentType:'text/html',body:'Map fixture'}));
  await p.goto('http://127.0.0.1:'+server.address().port+'/#/about');await p.waitForFunction(()=>DB.ready);await p.evaluate(()=>document.fonts.ready);await p.waitForFunction(()=>document.querySelector('#about-title')?.dataset.motion==='settled');
- const family=async sel=>{for(const e of await p.locator(sel).all())assert(await e.evaluate(el=>{const s=getComputedStyle(el);return s.fontFamily.startsWith('"BYX GRID Round"')&&s.fontWeight==='700';}),sel);};
+ const family=async sel=>{for(const e of await p.locator(sel).all())assert(await e.evaluate(el=>{const s=getComputedStyle(el);return s.fontFamily.startsWith('"BYX GRID"')&&s.fontWeight==='700';}),sel);};
  await family('.story-title,.story-hero-copy h2,.story-chapter-head h2,.reading-step h3,.people-intro h2,.person .n,.x-label,.contact-invitation h2,.contact-launch');
- assert(await p.evaluate(()=>{const b=document.querySelector('.story-title-box').getBoundingClientRect(),w=document.querySelector('.story-title-word').getBoundingClientRect();return w.left>=b.left-1&&w.right<=b.right+1&&w.top>=b.top-1&&w.bottom<=b.bottom+1;}),'hero fit');
+ assert(await p.evaluate(()=>{const b=document.querySelector('.story-title-box').getBoundingClientRect(),w=document.querySelector('.story-title-word').getBoundingClientRect();return w.left>=b.left-1&&w.right<=b.right+1&&w.top>=b.top-1&&w.bottom<=b.bottom+1&&w.height/b.height>.78&&b.width>innerWidth*.85;}),'hero fit and compact cap-height box');
  assert(await p.locator('.story-hero-copy p').evaluate(el=>getComputedStyle(el).fontFamily.startsWith('"SUIT Variable"')),'body font preserved');
  await p.screenshot({path:path.join(out,'hero-'+width+'.png')});
  assert(await p.evaluate(()=>{const l=document.querySelector('.x-label-left').getBoundingClientRect(),r=document.querySelector('.x-label-right').getBoundingClientRect();return l.right+8<r.left;}),'X labels overlap');
