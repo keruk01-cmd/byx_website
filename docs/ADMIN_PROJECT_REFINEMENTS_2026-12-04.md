@@ -1,6 +1,13 @@
 # 관리자 입력·인물 사진·Cover Flow 개선 · 2026-12-04
 
-상태: 로컬 구현·데모 검증. 운영 배포·DB 변경·운영 콘텐츠 저장은 수행하지 않았습니다.
+상태: 사용자 후속 배포 요청으로 운영 반영 완료. DB 변경·운영 콘텐츠 저장은 수행하지 않았습니다.
+
+## 운영 배포
+
+- [PR #29](https://github.com/keruk01-cmd/byx_website/pull/29) 병합 완료. 검증 소스 `6f5b248`, 운영 main `7621bdd`.
+- [Vercel 운영 배포](https://vercel.com/keruk01-cmds-projects/byx-website/C9JM68UCDp255No1wniKGRAzoiGQ) 성공. main HTML과 검증 HTML Git blob 일치.
+- 2026-12-04 01:22 KST `check-deployment.cjs --check-only`: 운영 6개 경로 HTTP 200 및 최신 HTML 해시 일치, 가이드 API 26개 문서/URL 접근 모드 보존 확인.
+- [운영 사이트](https://byx-website.vercel.app/), [관리자](https://byx-website.vercel.app/admin). 실제 관리자 저장·주소 서비스 검색 왕복은 아래 미검증 범위를 유지합니다.
 
 ## 변경
 
