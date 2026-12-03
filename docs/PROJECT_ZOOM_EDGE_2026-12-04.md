@@ -1,6 +1,14 @@
 # Cover Flow 확대와 프로젝트 목록 끝 반동 · 2026-12-04
 
-상태: 로컬 구현. 이번 후속 변경은 아직 운영에 배포하지 않았습니다.
+상태: 사용자 후속 요청에 따라 운영 배포 완료.
+
+## 운영 반영
+
+- [PR #30](https://github.com/keruk01-cmd/byx_website/pull/30) 병합 완료. 검증 소스 `acb55e6`, 운영 main `2d5cf2b`. 두 HTML Git blob 일치.
+- [Vercel 배포](https://vercel.com/keruk01-cmds-projects/byx-website/5nEvUJnogsc5H26398LcvfmZjESz) 성공. [운영 사이트](https://byx-website.vercel.app/).
+- 2026-12-04 01:43 KST `check-deployment.cjs --check-only`: 6개 경로 HTTP 200·최신 HTML 해시 일치, 가이드 API 26개 문서·URL 접근 모드 유지 확인. 운영 데이터 쓰기는 수행하지 않았습니다.
+
+## 동작
 
 - Cover Flow의 가운데 선택 이미지를 클릭하거나 레일에서 Enter/Space를 누르면 전체 화면 확대 보기를 엽니다. 옆 이미지는 기존처럼 가운데로 이동하며, 드래그 뒤 발생한 클릭은 확대를 열지 않습니다.
 - 원본 비율로 화면에 맞춘 크기에서 시작하고 휠·핀치·+/− 버튼으로 최대 6배 확대합니다. 드래그로 이동하며 화면에 맞춘 크기의 62%보다 작게 축소하면 닫힙니다.
