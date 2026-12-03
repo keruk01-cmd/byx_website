@@ -1,5 +1,7 @@
 # BYX 브랜드 구현 계획
 
+최신 기준(2026-12-02): BYX GRID Bold 네모 모서리의 지정 영역 적용, 대문자 여백, 프로젝트명 한 줄 반복과 POSSIBILITIES 상자 비례를 PR #28/main `b6ab9af`에 운영 반영했습니다. [현재 인수인계](SITE_UPDATES_2026-12-02.md)를 먼저 읽습니다. 아래 11월 상태/Anton 유지·고정 제목 상자는 당시 기록이며 지정 범위에서 갱신합니다. 본문 SUIT·단일 HTML·CMS·일반 스크롤/연속 메뉴는 보존합니다.
+
 작성일: 2026-10-25. 최종 정리일: 2026-11-13. 상태: Cover Flow·일반 스크롤 반사·연속 유리 메뉴까지 운영 반영 완료 / 실제 계정 전체 왕복·실기기 검증은 남아 있음. [최종 작업 마무리](SITE_UPDATES_2026-11-13.md). 프로젝트 sticky/스크롤 감쇠·메뉴 항목별 고정 확장은 폐기한 중간 사양입니다. Nov 7의 센서/권한 요청과 APPLY 제거는 유지합니다.
 
 기준: [AGENTS.md](../AGENTS.md), [브랜드 기준](BYX_BRAND.md), [PROJECT.md](../PROJECT.md), [CLAUDE.md](../CLAUDE.md), [CHANGELOG.md](../CHANGELOG.md), [배포 가이드](../배포-가이드.md).

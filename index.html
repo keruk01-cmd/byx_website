@@ -1468,6 +1468,26 @@ table.idx .c-name a{display:block;min-width:0}
 .contact-invitation h2,.feed-title,.post-cover h1,.feature .ttl,.row-i .t{overflow-wrap:anywhere}
 /* Keep both wide grid-font labels clear of one another on narrow screens. */
 .x-label{font-size:clamp(16px,1.8vw,40px)}
+/* Admin display typography and editing controls. Body copy stays in SUIT. */
+.admin-shell :is(h1,h2,.display,.admin-tabs button,.tt,.count,.abtn,.submit){font-family:'BYX GRID',var(--font-display);font-weight:700}
+.admin-shell .pshots{grid-template-columns:repeat(4,minmax(0,1fr))}
+.admin-shell .pshot{min-width:0}
+.admin-shell .pshot .im img,.profile-photo img{object-fit:contain}
+.people-dialog .profile-photo{aspect-ratio:auto;max-height:none;background:transparent}
+.people-dialog .profile-photo img{display:block;width:100%;height:auto;max-height:70svh;object-fit:contain}
+.admin-shell .dfield.project-date{grid-template-columns:minmax(0,1fr) 44px}
+.project-calendar{position:relative;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--faint);border-radius:12px;font-size:23px}
+.admin-shell .project-calendar input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0}
+.project-calendar input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+.project-calendar:focus-within{outline:2px solid var(--fg);outline-offset:2px}
+.project-person-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 44px;gap:10px;align-items:end;margin-bottom:10px}
+.project-person-row label{min-width:0}.project-person-row input{width:100%}.project-person-row button{height:44px}
+[data-card-edit]{cursor:var(--cur-hand)}[data-card-edit]:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.project-gallery .cover-plane{aspect-ratio:var(--image-ratio,4/3)}
+.project-gallery .cover-surface{background:transparent}
+.project-gallery .cover-reflection img{aspect-ratio:auto;height:auto}
+@media(max-width:1100px) and (min-width:701px){.admin-shell .pshots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.admin-shell .pshots{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -1577,7 +1597,7 @@ function parseProjectDate(value){
 function projectDateFields(d){
   const start = d.date_start_input ?? d.date_start ?? (d.year ? String(d.year)+(d.month ? '.'+String(d.month).padStart(2,'0') : '') : '');
   const end = d.date_end_input ?? d.date_end ?? '';
-  const field = (label,key,value) => `<div class="fld"><label>${label}</label><div class="dfield"><input data-k="${key}" value="${esc(value)}" placeholder="19920128 / 920128 / 2026.01" autocomplete="off"><input type="date" data-project-calendar="${key}" aria-label="${label} 달력"></div></div>`;
+  const field = (label,key,value) => `<div class="fld"><label for="${key}">${label}</label><div class="dfield project-date"><input id="${key}" data-k="${key}" value="${esc(value)}" placeholder="2026 / 2026.01 / 2026.01.28" autocomplete="off"><span class="project-calendar"><span aria-hidden="true">▦</span><input type="date" data-project-calendar="${key}" aria-label="${label} 달력"></span></div></div>`;
   return field('Date / 시작 날짜','date_start_input',start)+field('End / 종료 날짜 (기간일 때만)','date_end_input',end);
 }
 
@@ -3039,7 +3059,7 @@ function adminList(){
              : t === 'posts'    ? ((r.body||[]).find(b=>b.t==='img')||{}).v || svgArt(r.slug||r.id,600,450)
              :                    svgArt(r.id||r.t,600,450);
     return `
-    <div class="arow${t === 'posts' && isHidden(r) ? ' hid' : ''}" data-id="${esc(r.id)}">
+    <div class="arow${t === 'posts' && isHidden(r) ? ' hid' : ''}" data-id="${esc(r.id)}" data-card-edit tabindex="0" role="group" aria-label="${esc(title)} 편집">
       <img class="th" src="${esc(th)}" alt="" loading="lazy">
       <div><div class="tt">${esc(title)}${t === 'posts' ? lockTag(r) : ''}</div><div class="mm">${meta}</div></div>
       <div class="acts">
@@ -3067,7 +3087,7 @@ function edProject(){
       ${F('Name / 프로젝트명','name',d.name)}
       ${F('Client / 클라이언트','client',d.client)}
       ${SUG('Type / 유형','type',d.type,typeOptions(),'dl-type')}
-      <div>${F('Location / 위치','loc',d.loc)}<button type="button" class="abtn sm" data-pick-location style="margin-top:8px">지도에서 선택</button>${d.location_point ? '<button type="button" class="abtn sm" data-clear-location style="margin:8px 0 0 6px">지도 좌표 해제</button>' : ''}</div>
+      <div>${F('Location / 위치','loc',d.loc)}<button type="button" class="abtn sm" data-search-address style="margin-top:8px">주소 검색</button> <button type="button" class="abtn sm" data-pick-location style="margin-top:8px">지도에서 선택</button>${d.location_point ? '<button type="button" class="abtn sm" data-clear-location style="margin:8px 0 0 6px">지도 좌표 해제</button>' : ''}</div>
       ${projectDateFields(d)}
       ${SUG('Status / 상태 — 선택하거나 직접 입력','status',d.status,Array.from(new Set(['PLANNING','DESIGN','IN PROGRESS','BUILT','COMPLETED','ON HOLD','PRODUCTION','DELIVERED',...DB.projects.map(p=>p.status).filter(Boolean)])).sort(),'dl-status')}
       ${F('Area / 규모','area',d.area)}
@@ -3075,7 +3095,7 @@ function edProject(){
     </div>
     ${DB.cols.projectDates && DB.cols.projectPoint ? '' : '<p class="note">기존 연월·위치명은 계속 저장됩니다. 일 단위 날짜·기간·지도 좌표를 저장하려면 docs/PROJECT_FIELDS.sql의 추가 열이 필요합니다.</p>'}
     ${TA('Description / 본문  (빈 줄로 문단 구분)','descr',d.descr,180)}
-    ${TA('People / 참여자 — 한 줄에 하나씩. 세로줄 | 왼쪽이 역할, 오른쪽이 이름입니다 (예: Design | 박, 김)','people',d.people,110)}
+    <div class="fld"><label>People / 참여자</label><div data-project-people></div><button type="button" class="abtn sm" data-project-person-add aria-label="참여자 추가">+ 참여자 추가</button></div>
     ${DB.cols.projectPeople ? '' : miss('참여자')}
     ${imgField('Cover image / 대표 이미지', d.img, 'img', 'img', false)}
     ${imgField('Detail images / 상세 이미지', d.shots || [], 'shots', 'shots', true)}
@@ -3663,13 +3683,61 @@ function syncBody(ta){
   if (pv) pv.innerHTML = postBodyHTML(textToBody(ta.value));
 }
 
+function nextProjectCode(){
+  const prefix=String(new Date().getFullYear()).slice(-2),used=new Set(DB.projects.map(p=>String(p.code).toUpperCase()));
+  let serial=1;while(used.has(prefix+String(serial).padStart(2,'0')))serial++;
+  return prefix+String(serial).padStart(2,'0');
+}
 const blank = t => t === 'projects'
-  ? {code:'', name:'', client:'', type:'', loc:'', year:new Date().getFullYear(), month:new Date().getMonth()+1, status:'IN PROGRESS', area:'', role:'', img:'', shots:[], descr:'', people:''}
+  ? {code:nextProjectCode(), name:'', client:'', type:'', loc:'', year:new Date().getFullYear(), month:new Date().getMonth()+1, status:'IN PROGRESS', area:'', role:'', img:'', shots:[], descr:'', people:''}
   : t === 'news'
   ? {d:'', k:'PROJECT', t:'', x:'', img:'', url:''}
   /* a new post starts hidden — you write it, then decide to show it */
   : {slug:'', d:d8Dot(today8()), d8:today8(), k:'ESSAY', t:'', x:'', body:[], bodyText:'', pub:false};
 
+let addressService;
+function loadAddressService(){
+  if(window.kakao?.Postcode)return Promise.resolve(window.kakao.Postcode);
+  if(addressService)return addressService;
+  addressService=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    const timer=setTimeout(()=>fail(),15000);
+    const fail=()=>{clearTimeout(timer);script.remove();addressService=null;reject(Error('주소 검색을 불러오지 못했습니다. 다시 시도하거나 위치를 직접 입력해주세요.'));};
+    script.src='https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+    script.onload=()=>{clearTimeout(timer);if(window.kakao?.Postcode)resolve(window.kakao.Postcode);else fail();};script.onerror=fail;document.head.append(script);
+  });
+  return addressService;
+}
+async function searchProjectAddress(){
+  const draft=AD.draft,dialog=$('#location-picker'),content=$('#location-content');
+  content.innerHTML='<div class="location-head"><h2 id="location-title">주소 검색</h2><button type="button" class="abtn sm" data-address-close>닫기</button></div><p role="status" data-address-status>주소 검색을 불러오는 중…</p><div data-address-frame style="height:450px;max-height:65svh"></div>';
+  $('[data-address-close]',content).onclick=()=>dialog.close();dialog.showModal();
+  try{
+    const Postcode=await loadAddressService();
+    if(!dialog.open||AD.draft!==draft||!$('[data-address-frame]',content))return;
+    $('[data-address-status]',content).textContent='도로명·지번·건물명으로 검색하세요.';
+    new Postcode({width:'100%',height:'100%',oncomplete:data=>{
+      if(AD.draft!==draft||!dialog.open)return;
+      const address=(data.userSelectedType==='R'?data.roadAddress:data.jibunAddress)||data.address;
+      if(!address)return;
+      if(draft.loc!==address)draft.location_point=null;
+      draft.loc=address;dialog.close();refreshAdmin();$('[data-k="loc"]',app)?.focus();
+    }}).embed($('[data-address-frame]',content));
+  }catch(error){const status=$('[data-address-status]',content);if(status)status.textContent=error.message;}
+}
+function bindProjectPeople(root){
+  const host=$('[data-project-people]',root);if(!host)return;
+  const rows=String(AD.draft.people||'').split('\n').filter(line=>line.trim()).map(line=>{const at=line.indexOf('|');return at<0?['',line.trim()]:[line.slice(0,at).trim(),line.slice(at+1).trim()];});
+  if(!rows.length)rows.push(['','']);
+  const sync=()=>{AD.draft.people=rows.filter(row=>row.some(v=>v.trim())).map(row=>row.map(v=>v.trim()).join(' | ')).join('\n');};
+  function draw(focus=-1){
+    host.innerHTML=rows.map((row,i)=>`<div class="project-person-row"><label>역할<input data-part-role="${i}" value="${esc(row[0])}" placeholder="Design"></label><label>이름<input data-part-name="${i}" value="${esc(row[1])}" placeholder="이름"></label><button type="button" class="abtn sm" data-part-remove="${i}" aria-label="${i+1}번 참여자 삭제">−</button></div>`).join('');
+    host.querySelectorAll('input').forEach(input=>input.oninput=()=>{const role=input.hasAttribute('data-part-role'),i=+(role?input.dataset.partRole:input.dataset.partName);rows[i][role?0:1]=input.value.replace(/[|\r\n]/g,' ');sync();});
+    $$('[data-part-remove]',host).forEach(button=>button.onclick=()=>{rows.splice(+button.dataset.partRemove,1);sync();draw(Math.min(+button.dataset.partRemove,rows.length-1));if(!rows.length)$('[data-project-person-add]',root).focus();});
+    if(focus>=0)$('[data-part-role="'+focus+'"]',host)?.focus();
+  }
+  $('[data-project-person-add]',root).onclick=()=>{rows.push(['','']);draw(rows.length-1);};draw();
+}
 function openLocationPicker(){
   const dialog=$('#location-picker'),draft=AD.draft;
   if(!draft)return;
@@ -3777,6 +3845,12 @@ function bindAccountControls(root){
 
 function bindAdmin(){
   const root = app,cleanups=[];
+  bindProjectPeople(root);
+  $('[data-search-address]',root)?.addEventListener('click',searchProjectAddress);
+  $$('[data-card-edit]',root).forEach(card=>{
+    card.onclick=event=>{if(!event.target.closest('button,a,input'))$('[data-edit]',card).click();};
+    card.onkeydown=event=>{if(event.target===card&&['Enter',' '].includes(event.key)){event.preventDefault();$('[data-edit]',card).click();}};
+  });
   const reloadInquiries=async()=>{
     AD.inquiryLoading=true;AD.inquiryError='';refreshAdmin();
     try{await DB.loadInquiries();}catch(error){AD.inquiryError='문의를 불러오지 못했습니다. 관리자 권한과 연결을 확인해주세요.';}
@@ -4001,6 +4075,8 @@ function bindAdmin(){
       const d = {...AD.draft};
       if (AD.tab === 'projects'){
         if (!d.code || !d.name){ toast('코드와 프로젝트명은 필수입니다'); return; }
+        d.code=d.code.trim();
+        if(!d.code||DB.projects.some(p=>String(p.id)!==String(d.id)&&String(p.code).toUpperCase()===d.code.toUpperCase())){toast('프로젝트코드가 비어 있거나 이미 사용 중입니다. 다른 코드를 입력해주세요.');return;}
         try{
           const start=parseProjectDate(d.date_start_input ?? d.date_start ?? (d.year ? String(d.year)+(d.month?'.'+String(d.month).padStart(2,'0'):'') : ''));
           const end=parseProjectDate(d.date_end_input ?? d.date_end ?? '');
@@ -4943,16 +5019,28 @@ function bindProjectGallery(g){
     else{position=rubber(wheel.base+wheel.travel/spacing);paint();}
     clearTimeout(wheelTimer);wheelTimer=setTimeout(finishWheel,140);
   }
-  function measure(){
-    // Read dimensions once per resize, never in the animation loop.
-    clearDrag();finishWheel();stop();width=$('.cover-plane',cards[0]).offsetWidth;spacing=Math.max(100,width*.64);position=target=index;velocity=0;paint();
+  function fitImages(){
+    // Read dimensions on resize or image load, never in the animation loop.
+    cards.forEach(card=>{
+      const plane=$('.cover-plane',card),img=$('.cover-surface img',card),ratio=img.naturalWidth&&img.naturalHeight?img.naturalWidth/img.naturalHeight:4/3;
+      plane.style.setProperty('--image-ratio',String(ratio));plane.style.width='var(--cover-width)';
+      const available=plane.offsetWidth;
+      const fittedWidth=Math.min(available,Math.max(120,track.clientHeight-76)*ratio);
+      plane.style.width=fittedWidth+'px';plane.style.height=(fittedWidth/ratio)+'px';
+    });
+    width=Math.max(...cards.map(card=>$('.cover-plane',card).offsetWidth));spacing=Math.max(100,width*.64);
   }
+  function measure(){
+    fitImages();clearDrag();finishWheel();stop();position=target=index;velocity=0;paint();
+  }
+  function onPhotoLoad(){if(!disposed){fitImages();paint();}}
   function onVisibility(){if(document.hidden){clearDrag();finishWheel();stop();position=target=nearest();paint();}}
   dots.forEach((dot,i)=>dot.onclick=()=>{track.focus({preventScroll:true});go(i);});
   const size=new ResizeObserver(measure);size.observe(track);
+  const photos=cards.map(card=>$('.cover-surface img',card));photos.forEach(img=>img.addEventListener('load',onPhotoLoad));
   track.addEventListener('pointerdown',onDown);track.addEventListener('pointermove',onMove);track.addEventListener('pointerup',onUp);track.addEventListener('pointercancel',onCancel);track.addEventListener('lostpointercapture',onCancel);track.addEventListener('click',onClick);track.addEventListener('wheel',onWheel,{passive:false});g.addEventListener('keydown',onKey);reduced.addEventListener('change',measure);document.addEventListener('visibilitychange',onVisibility);window.addEventListener('blur',onCancel);
   measure();
-  return()=>{disposed=true;clearDrag();stop();clearTimeout(wheelTimer);size.disconnect();dots.forEach(dot=>dot.onclick=null);track.removeEventListener('pointerdown',onDown);track.removeEventListener('pointermove',onMove);track.removeEventListener('pointerup',onUp);track.removeEventListener('pointercancel',onCancel);track.removeEventListener('lostpointercapture',onCancel);track.removeEventListener('click',onClick);track.removeEventListener('wheel',onWheel);g.removeEventListener('keydown',onKey);reduced.removeEventListener('change',measure);document.removeEventListener('visibilitychange',onVisibility);window.removeEventListener('blur',onCancel);};
+  return()=>{disposed=true;photos.forEach(img=>img.removeEventListener('load',onPhotoLoad));clearDrag();stop();clearTimeout(wheelTimer);size.disconnect();dots.forEach(dot=>dot.onclick=null);track.removeEventListener('pointerdown',onDown);track.removeEventListener('pointermove',onMove);track.removeEventListener('pointerup',onUp);track.removeEventListener('pointercancel',onCancel);track.removeEventListener('lostpointercapture',onCancel);track.removeEventListener('click',onClick);track.removeEventListener('wheel',onWheel);g.removeEventListener('keydown',onKey);reduced.removeEventListener('change',measure);document.removeEventListener('visibilitychange',onVisibility);window.removeEventListener('blur',onCancel);};
 }
 function bindGalleries(root){
   const cleaners=[];
