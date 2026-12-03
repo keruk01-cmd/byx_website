@@ -1493,6 +1493,7 @@ table.idx .c-name a{display:block;min-width:0}
 .project-zoom[open]{display:grid;place-items:center}
 .project-zoom img{display:block;width:auto;height:auto;max-width:92vw;max-height:86dvh;object-fit:contain;transform:translate3d(var(--zoom-x,0px),var(--zoom-y,0px),0) scale(var(--zoom-scale,1));transform-origin:center;user-select:none;-webkit-user-drag:none;cursor:grab}
 .project-zoom img:active{cursor:grabbing}
+.project-gallery,.project-zoom{-webkit-touch-callout:none}
 .project-zoom-tools{position:absolute;z-index:2;top:20px;right:20px;display:flex;gap:8px}
 .project-zoom-tools button{width:44px;height:44px;border:1px solid #ffffff60;border-radius:50%;background:#222;color:#fff;font:24px/1 var(--font-text)}
 .project-zoom-hint{position:absolute;bottom:16px;left:16px;right:16px;text-align:center;pointer-events:none;font-size:12px;color:#ccc}
@@ -4947,6 +4948,7 @@ function bindProjectZoom(){
     dialog.innerHTML=`<img src="${esc(source.currentSrc||source.src)}" alt="${esc(source.alt)}" draggable="false"><div class="project-zoom-tools"><button type="button" data-zoom-out aria-label="축소">−</button><button type="button" data-zoom-in aria-label="확대">+</button><button type="button" data-zoom-close aria-label="확대 보기 닫기">×</button></div><p class="project-zoom-hint">휠 · 두 손가락으로 확대/축소 · 드래그로 이동 · 바깥 클릭으로 닫기</p>`;
     document.body.append(dialog);document.body.style.overflow='hidden';dialog.showModal();
     const surface=dialog,img=$('img',surface),points=new Map();let scale=1,x=0,y=0,gesture=null,moved=false,outside=false;
+    surface.oncontextmenu=event=>event.preventDefault();
     function paint(){const maxX=Math.max(0,(img.offsetWidth*scale-innerWidth)/2)+innerWidth*.2,maxY=Math.max(0,(img.offsetHeight*scale-innerHeight)/2)+innerHeight*.2;x=Math.max(-maxX,Math.min(maxX,x));y=Math.max(-maxY,Math.min(maxY,y));img.style.setProperty('--zoom-scale',scale);img.style.setProperty('--zoom-x',x+'px');img.style.setProperty('--zoom-y',y+'px');surface.dataset.scale=scale.toFixed(3);}
     function zoom(next){if(next<.62){close();return;}scale=Math.max(.62,Math.min(6,next));paint();}
     function snapshot(){const p=[...points.values()];gesture=p.length>=2?{distance:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),scale}:p.length?{x:p[0].x,y:p[0].y,panX:x,panY:y}:null;}
@@ -4968,6 +4970,7 @@ function bindProjectGallery(g){
   const track=$('.gal-track',g),cards=$$('[data-cover]',g),dots=$$('.gal-dot',g),status=$('[data-gallery-status]',g),n=cards.length,reduced=matchMedia('(prefers-reduced-motion:reduce)');
   if(!n)return()=>{};
   const zoom=bindProjectZoom();
+  g.oncontextmenu=event=>event.preventDefault();
   let index=0,position=0,target=0,velocity=0,frame=0,lastTime=0,width=1,spacing=1,drag=null,wheel=null,wheelTimer=0,suppress=false,disposed=false;
   const bound=x=>Math.max(0,Math.min(n-1,x));
   const nearest=()=>Math.round(bound(position));
@@ -5098,7 +5101,7 @@ function bindProjectGallery(g){
   const photos=cards.map(card=>$('.cover-surface img',card));photos.forEach(img=>img.addEventListener('load',onPhotoLoad));
   track.addEventListener('pointerdown',onDown);track.addEventListener('pointermove',onMove);track.addEventListener('pointerup',onUp);track.addEventListener('pointercancel',onCancel);track.addEventListener('lostpointercapture',onCancel);track.addEventListener('click',onClick);track.addEventListener('wheel',onWheel,{passive:false});g.addEventListener('keydown',onKey);reduced.addEventListener('change',measure);document.addEventListener('visibilitychange',onVisibility);window.addEventListener('blur',onCancel);
   measure();
-  return()=>{disposed=true;zoom.destroy();photos.forEach(img=>img.removeEventListener('load',onPhotoLoad));clearDrag();stop();clearTimeout(wheelTimer);size.disconnect();dots.forEach(dot=>dot.onclick=null);track.removeEventListener('pointerdown',onDown);track.removeEventListener('pointermove',onMove);track.removeEventListener('pointerup',onUp);track.removeEventListener('pointercancel',onCancel);track.removeEventListener('lostpointercapture',onCancel);track.removeEventListener('click',onClick);track.removeEventListener('wheel',onWheel);g.removeEventListener('keydown',onKey);reduced.removeEventListener('change',measure);document.removeEventListener('visibilitychange',onVisibility);window.removeEventListener('blur',onCancel);};
+  return()=>{disposed=true;g.oncontextmenu=null;zoom.destroy();photos.forEach(img=>img.removeEventListener('load',onPhotoLoad));clearDrag();stop();clearTimeout(wheelTimer);size.disconnect();dots.forEach(dot=>dot.onclick=null);track.removeEventListener('pointerdown',onDown);track.removeEventListener('pointermove',onMove);track.removeEventListener('pointerup',onUp);track.removeEventListener('pointercancel',onCancel);track.removeEventListener('lostpointercapture',onCancel);track.removeEventListener('click',onClick);track.removeEventListener('wheel',onWheel);g.removeEventListener('keydown',onKey);reduced.removeEventListener('change',measure);document.removeEventListener('visibilitychange',onVisibility);window.removeEventListener('blur',onCancel);};
 }
 function bindGalleries(root){
   const cleaners=[];
